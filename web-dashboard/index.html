@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRS AI • Personal Auto-Reply & Voice Call Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>SRS AI Agent Dashboard</h1>
+        <p class="subtitle">Direct Access (No Login • No Signup • No Subscription) • Gemini &amp; Groq Ready</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="langToggleBtn" class="btn-secondary">বাংলা / EN</button>
+        <span id="wsBadge" class="badge badge-warn">WebSocket Connecting…</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Master Controls -->
+      <section class="card">
+        <h2 data-i18n="controlsTitle">Agent Controls</h2>
+        <label class="toggle-row">
+          <span data-i18n="agentMaster">AI Agent ON/OFF</span>
+          <input type="checkbox" id="toggleAgent" checked />
+        </label>
+        <label class="toggle-row">
+          <span data-i18n="autoReply">Auto Reply ON/OFF</span>
+          <input type="checkbox" id="toggleAutoReply" />
+        </label>
+        <label class="toggle-row">
+          <span data-i18n="voiceCall">In-App Voice Call ON/OFF</span>
+          <input type="checkbox" id="toggleVoiceCall" checked />
+        </label>
+        <div class="field-row">
+          <label for="thresholdInput" data-i18n="threshold">Confidence Threshold</label>
+          <input type="number" id="thresholdInput" min="0.4" max="0.95" step="0.05" value="0.78" />
+        </div>
+        <button id="saveTogglesBtn" class="btn-primary" data-i18n="saveControls">Save Controls</button>
+      </section>
+
+      <!-- Provider Status & Direct AI Chat (LocalStorage persisted) -->
+      <section class="card span-2">
+        <h2 data-i18n="chatTitle">Direct AI Chat (No Login • Browser LocalStorage)</h2>
+        <div id="providerStatusPills" class="pills"></div>
+        <div id="chatLog" class="chat-log"></div>
+        <div class="chat-composer">
+          <input type="text" id="chatInput" placeholder="Ask Gemini / Groq anything in Bengali or English..." />
+          <button id="sendChatBtn" class="btn-primary" data-i18n="sendBtn">Send</button>
+        </div>
+      </section>
+
+      <!-- Incoming Message Evaluator -->
+      <section class="card">
+        <h2 data-i18n="evalTitle">Evaluate Incoming Message</h2>
+        <select id="evalPlatform">
+          <option value="WHATSAPP">WhatsApp</option>
+          <option value="MESSENGER">Facebook Messenger</option>
+          <option value="TELEGRAM">Telegram</option>
+          <option value="INSTAGRAM">Instagram</option>
+          <option value="DISCORD">Discord</option>
+        </select>
+        <input type="text" id="evalSender" placeholder="Sender name (e.g. Rahim)" value="Rahim" />
+        <textarea id="evalMessage" rows="3" placeholder="Incoming friend message...">Kal tumi koytay free thakba?</textarea>
+        <button id="evalRunBtn" class="btn-primary" data-i18n="evalBtn">Analyze &amp; Route</button>
+        <div id="evalOutput" class="muted-note"></div>
+      </section>
+
+      <!-- Pending Approvals -->
+      <section class="card span-2">
+        <h2 data-i18n="approvalsTitle">Pending Approvals &amp; Voice Call Requests</h2>
+        <div id="approvalsList" class="stack"></div>
+      </section>
+
+      <!-- Long-Term Memory Manager -->
+      <section class="card">
+        <h2 data-i18n="memoryTitle">Long-Term Memory Manager</h2>
+        <input type="text" id="memTitle" placeholder="Memory title (e.g. Office Hours)" />
+        <textarea id="memContent" rows="2" placeholder="Fact to remember..."></textarea>
+        <button id="addMemoryBtn" class="btn-primary" data-i18n="addMemBtn">Add Memory</button>
+        <input type="text" id="memSearch" placeholder="Search memories..." />
+        <div id="memoryList" class="stack"></div>
+      </section>
+
+      <!-- Recent Conversations -->
+      <section class="card span-2">
+        <h2 data-i18n="historyTitle">Recent Conversations &amp; Delivery Status</h2>
+        <div id="conversationsList" class="stack"></div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

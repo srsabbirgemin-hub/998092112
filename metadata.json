@@ -1,0 +1,6 @@
+{
+  "name": "SRS AI",
+  "description": "Advanced bilingual (Bengali & English) personal AI assistant with Lia AI-inspired design, multi-model support, voice assistant, image understanding, and markdown/code rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

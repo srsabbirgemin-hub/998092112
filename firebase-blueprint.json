@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "A persistent AI conversation thread owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the chat owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title (1-120 chars)."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Short preview of the latest message."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["GEMINI", "GROQ", "OPENAI", "CUSTOM"],
+          "description": "Active AI provider used in this chat."
+        },
+        "modelName": {
+          "type": "string",
+          "description": "Model identifier used for replies."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "lastMessagePreview", "provider", "modelName", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single user or assistant message inside a chat session.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Denormalized Firebase Auth UID of the message owner."
+        },
+        "chatId": {
+          "type": "string",
+          "description": "Parent chat session document ID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "ASSISTANT"],
+          "description": "Message author role."
+        },
+        "content": {
+          "type": "string",
+          "description": "Markdown text content of the message."
+        },
+        "hasImage": {
+          "type": "boolean",
+          "description": "Whether an image attachment accompanied this message."
+        },
+        "imageThumbBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG thumbnail encoded as base64."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["GEMINI", "GROQ", "OPENAI", "CUSTOM"],
+          "description": "Provider that generated or received this message."
+        },
+        "modelName": {
+          "type": "string",
+          "description": "Model identifier associated with this message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "chatId", "role", "content", "hasImage", "provider", "modelName", "createdAt", "updatedAt"]
+    },
+    "AssistantSettings": {
+      "title": "AssistantSettings",
+      "description": "User preferences for SRS AI personality, language, theme, skills, and model selection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the settings owner."
+        },
+        "assistantName": {
+          "type": "string",
+          "description": "Custom display name of the assistant."
+        },
+        "personality": {
+          "type": "string",
+          "enum": ["FRIENDLY", "PROFESSIONAL", "CODER", "TEACHER", "CONCISE"],
+          "description": "Selected AI personality preset."
+        },
+        "customSystemPrompt": {
+          "type": "string",
+          "description": "Optional user-defined system prompt instructions."
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["bn", "en"],
+          "description": "Preferred UI and assistant language."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "DARK", "LIGHT"],
+          "description": "App appearance mode."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["GEMINI", "GROQ", "OPENAI", "CUSTOM"],
+          "description": "Selected default AI API provider."
+        },
+        "modelName": {
+          "type": "string",
+          "description": "Selected model name for the active provider."
+        },
+        "customEndpointUrl": {
+          "type": "string",
+          "description": "Optional custom OpenAI-compatible base URL."
+        },
+        "autoSpeakReplies": {
+          "type": "boolean",
+          "description": "Whether assistant replies should automatically be spoken via TTS."
+        },
+        "enabledSkills": {
+          "type": "array",
+          "description": "Active agent skill IDs (bounded <= 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "assistantName",
+        "personality",
+        "customSystemPrompt",
+        "languageCode",
+        "themeMode",
+        "provider",
+        "modelName",
+        "customEndpointUrl",
+        "autoSpeakReplies",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgentMemory": {
+      "title": "AgentMemory",
+      "description": "Persistent long-term agent memory entry (agentmemory skill) owned by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the memory owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short label for the memory (1-80 chars)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Memory fact or instruction (1-1000 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PREFERENCE", "FACT", "WORKFLOW", "PROJECT"],
+          "description": "Memory category."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this memory is injected into active AI context."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "content", "category", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "User-scoped conversation threads."
+    },
+    "/users/{userId}/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a user's chat session."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AssistantSettings" },
+      "description": "User assistant configuration document (settingId = 'preferences')."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/AgentMemory" },
+      "description": "Persistent long-term agent memories for agentmemory skill."
+    }
+  }
+}

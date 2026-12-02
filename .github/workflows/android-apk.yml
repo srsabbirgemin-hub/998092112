@@ -13,6 +13,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Find Flutter project folder
+        run: |
+          PUBSPEC=$(find . -name pubspec.yaml -not -path "*/.*" -not -path "*/build/*" | head -n 1)
+          if [ -z "$PUBSPEC" ]; then
+            echo "ERROR: pubspec.yaml পাওয়া যায়নি। রিপোতে Flutter প্রজেক্টের ফাইল আপলোড করা হয়নি।"
+            exit 1
+          fi
+          DIR=$(dirname "$PUBSPEC")
+          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
+          echo "প্রজেক্ট ফোল্ডার: $DIR"
+          ls -la "$DIR"
+          if [ ! -f "$DIR/lib/main.dart" ]; then
+            echo "ERROR: lib/main.dart পাওয়া যায়নি।"
+            exit 1
+          fi
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -26,15 +42,18 @@ jobs:
           cache: true
 
       - name: Fix pubspec package name
+        working-directory: ${{ env.PROJECT_DIR }}
         run: sed -i -E 's/^name:.*/name: srs_app/' pubspec.yaml
 
       - name: Create Android folder if missing
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           if [ ! -d "android" ]; then
             flutter create --platforms=android --project-name srs_app .
           fi
 
       - name: Add internet permission
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
           if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
@@ -42,14 +61,16 @@ jobs:
           fi
 
       - name: Install dependencies
+        working-directory: ${{ env.PROJECT_DIR }}
         run: flutter pub get
 
       - name: Build Release APK
-        run: flutter build apk --release
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: flutter build apk --release --no-tree-shake-icons
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: flutter-release-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error

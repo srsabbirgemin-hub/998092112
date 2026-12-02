@@ -17,15 +17,16 @@ jobs:
         run: |
           PUBSPEC=$(find . -name pubspec.yaml -not -path "*/.*" -not -path "*/build/*" | head -n 1)
           if [ -z "$PUBSPEC" ]; then
-            echo "ERROR: pubspec.yaml পাওয়া যায়নি। রিপোতে Flutter প্রজেক্টের ফাইল আপলোড করা হয়নি।"
+            echo "ERROR - pubspec.yaml not found. Flutter project files are missing in the repo."
+            ls -la
             exit 1
           fi
           DIR=$(dirname "$PUBSPEC")
-          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
-          echo "প্রজেক্ট ফোল্ডার: $DIR"
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+          echo "Project folder - $DIR"
           ls -la "$DIR"
           if [ ! -f "$DIR/lib/main.dart" ]; then
-            echo "ERROR: lib/main.dart পাওয়া যায়নি।"
+            echo "ERROR - lib/main.dart not found."
             exit 1
           fi
 
@@ -43,7 +44,9 @@ jobs:
 
       - name: Fix pubspec package name
         working-directory: ${{ env.PROJECT_DIR }}
-        run: sed -i -E 's/^name:.*/name: srs_app/' pubspec.yaml
+        run: |
+          sed -i -E 's/^name:.*/name: srs_app/' pubspec.yaml
+          head -n 5 pubspec.yaml
 
       - name: Create Android folder if missing
         working-directory: ${{ env.PROJECT_DIR }}

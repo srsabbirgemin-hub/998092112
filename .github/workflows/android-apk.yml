@@ -50,12 +50,31 @@ jobs:
 
       - name: Build debug APK
         run: |
+          set -o pipefail
           if [ -f gradlew ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
+            ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
           else
-            gradle assembleDebug --stacktrace
+            gradle assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
           fi
+
+      - name: Show build errors
+        if: failure()
+        run: |
+          {
+            echo "## Build errors"
+            echo '```'
+            grep -E "^e: |error:|FAILURE:|What went wrong|Could not|Execution failed|not found|google-services" -A3 build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
